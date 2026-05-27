@@ -1,0 +1,1268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Multi-Vendor SaaS — Developer Docs</title>
+<style>
+  :root {
+    --bg: #0d1117;
+    --bg2: #161b22;
+    --bg3: #21262d;
+    --border: #30363d;
+    --text: #e6edf3;
+    --muted: #8b949e;
+    --accent: #58a6ff;
+    --accent2: #3fb950;
+    --accent3: #f78166;
+    --accent4: #d2a8ff;
+    --accent5: #ffa657;
+    --yellow: #e3b341;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; font-size: 15px; line-height: 1.7; display: flex; min-height: 100vh; }
+
+  /* SIDEBAR */
+  nav { width: 260px; min-width: 260px; background: var(--bg2); border-right: 1px solid var(--border); position: fixed; top: 0; left: 0; bottom: 0; overflow-y: auto; padding: 24px 0; z-index: 100; }
+  .nav-logo { padding: 0 20px 20px; border-bottom: 1px solid var(--border); margin-bottom: 16px; }
+  .nav-logo h2 { font-size: 13px; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: 1px; }
+  .nav-logo p { font-size: 11px; color: var(--muted); margin-top: 4px; }
+  nav a { display: block; padding: 7px 20px; color: var(--muted); text-decoration: none; font-size: 13px; border-left: 2px solid transparent; transition: all 0.15s; }
+  nav a:hover, nav a.active { color: var(--accent); border-left-color: var(--accent); background: rgba(88,166,255,0.06); }
+  .nav-section { padding: 12px 20px 4px; font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+
+  /* TOPBAR */
+  .topbar { position: fixed; top: 0; right: 0; left: 260px; height: 48px; background: rgba(13,17,23,0.9); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); display: flex; align-items: center; padding: 0 48px; gap: 8px; z-index: 50; font-size: 13px; color: var(--muted); }
+  .topbar a { color: var(--muted); text-decoration: none; }
+  .topbar a:hover { color: var(--text); }
+  .topbar-right { margin-left: auto; }
+  .topbar-right a { background: rgba(88,166,255,0.1); border: 1px solid rgba(88,166,255,0.3); color: var(--accent); padding: 4px 14px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+
+  /* MAIN */
+  main { margin-left: 260px; flex: 1; max-width: 960px; padding: 80px 48px 120px; }
+
+  /* PAGE HEADER */
+  .page-header { margin-bottom: 48px; padding-bottom: 32px; border-bottom: 1px solid var(--border); }
+  .page-header .badge { display: inline-block; background: rgba(88,166,255,0.15); color: var(--accent); border: 1px solid rgba(88,166,255,0.3); border-radius: 20px; padding: 3px 12px; font-size: 12px; font-weight: 600; margin-bottom: 16px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .page-header h1 { font-size: 36px; font-weight: 800; line-height: 1.2; background: linear-gradient(135deg, #e6edf3, #58a6ff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; margin-bottom: 16px; }
+  .page-header p { font-size: 17px; color: var(--muted); max-width: 600px; }
+
+  /* SECTIONS */
+  section { margin-bottom: 72px; scroll-margin-top: 24px; }
+  h2 { font-size: 24px; font-weight: 700; color: var(--text); margin-bottom: 20px; padding-bottom: 12px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 10px; }
+  h2 .icon { width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
+  h3 { font-size: 17px; font-weight: 600; color: var(--text); margin: 28px 0 12px; }
+  p { color: #c9d1d9; margin-bottom: 14px; }
+
+  /* DIAGRAMS / CODE */
+  .diagram { background: #0d1117; border: 1px solid var(--border); border-radius: 10px; padding: 24px; font-family: 'SF Mono','Fira Code',Consolas,monospace; font-size: 12.5px; line-height: 1.65; overflow-x: auto; color: #79c0ff; margin: 20px 0; white-space: pre; }
+  pre.code { background: #0d1117; border: 1px solid var(--border); border-radius: 10px; padding: 20px 24px; font-family: 'SF Mono','Fira Code',Consolas,monospace; font-size: 12.5px; line-height: 1.7; overflow-x: auto; color: #e6edf3; margin: 16px 0; white-space: pre; }
+  .code-header { background: var(--bg3); border: 1px solid var(--border); border-bottom: none; border-radius: 10px 10px 0 0; padding: 8px 16px; display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); font-family: 'SF Mono',Consolas,monospace; }
+  .code-header + pre.code { border-radius: 0 0 10px 10px; margin-top: 0; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; }
+  .dot-r { background: #ff5f57; } .dot-y { background: #febc2e; } .dot-g { background: #28c840; }
+
+  /* CARDS */
+  .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; margin: 20px 0; }
+  .card { background: var(--bg2); border: 1px solid var(--border); border-radius: 10px; padding: 20px; transition: border-color 0.2s; }
+  .card:hover { border-color: var(--accent); }
+  .card h4 { font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+  .card ul { list-style: none; padding: 0; }
+  .card ul li { font-size: 13px; color: var(--muted); padding: 3px 0; padding-left: 14px; position: relative; }
+  .card ul li::before { content: '·'; position: absolute; left: 0; color: var(--accent); }
+
+  /* TABLES */
+  .table-wrap { overflow-x: auto; margin: 20px 0; border-radius: 10px; border: 1px solid var(--border); }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  thead { background: var(--bg3); }
+  th { padding: 12px 16px; text-align: left; font-weight: 600; color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 1px solid var(--border); }
+  td { padding: 11px 16px; border-bottom: 1px solid var(--border); color: #c9d1d9; vertical-align: top; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(255,255,255,0.02); }
+  td code, p code { background: var(--bg3); border: 1px solid var(--border); border-radius: 4px; padding: 1px 6px; font-family: 'SF Mono',Consolas,monospace; font-size: 12px; color: #ffa657; }
+
+  /* TAGS */
+  .tag { display: inline-block; border-radius: 4px; padding: 2px 8px; font-size: 11px; font-weight: 600; margin: 2px; }
+  .tag-blue { background: rgba(88,166,255,0.15); color: #58a6ff; }
+  .tag-green { background: rgba(63,185,80,0.15); color: #3fb950; }
+  .tag-orange { background: rgba(255,166,87,0.15); color: #ffa657; }
+  .tag-purple { background: rgba(210,168,255,0.15); color: #d2a8ff; }
+  .tag-red { background: rgba(247,129,102,0.15); color: #f78166; }
+  .tag-yellow { background: rgba(227,179,65,0.15); color: #e3b341; }
+
+  /* FLOW STEPS */
+  .flow { margin: 20px 0; }
+  .flow-step { display: flex; gap: 16px; margin-bottom: 4px; align-items: flex-start; }
+  .flow-num { width: 28px; height: 28px; border-radius: 50%; background: rgba(88,166,255,0.15); border: 1px solid rgba(88,166,255,0.4); color: var(--accent); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; flex-shrink: 0; margin-top: 2px; }
+  .flow-connector { width: 28px; display: flex; justify-content: center; padding: 2px 0; flex-shrink: 0; }
+  .flow-connector::before { content: ''; width: 1px; background: var(--border); display: block; height: 20px; }
+  .flow-content { flex: 1; padding-bottom: 4px; }
+  .flow-content strong { color: var(--text); font-size: 14px; }
+  .flow-content p { font-size: 13px; color: var(--muted); margin: 0; }
+
+  /* PLAN CARDS */
+  .plan-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 20px 0; }
+  .plan-card { background: var(--bg2); border: 1px solid var(--border); border-radius: 12px; padding: 24px; position: relative; overflow: hidden; }
+  .plan-card.featured { border-color: var(--accent); }
+  .plan-card.featured::before { content: 'POPULAR'; position: absolute; top: 12px; right: -20px; background: var(--accent); color: #000; font-size: 10px; font-weight: 800; padding: 3px 28px; transform: rotate(45deg); letter-spacing: 1px; }
+  .plan-price { font-size: 28px; font-weight: 800; color: var(--text); margin: 8px 0 4px; }
+  .plan-price span { font-size: 14px; font-weight: 400; color: var(--muted); }
+  .plan-name { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); }
+  .plan-features { list-style: none; padding: 0; margin-top: 16px; }
+  .plan-features li { font-size: 13px; color: var(--muted); padding: 5px 0; padding-left: 20px; position: relative; border-top: 1px solid var(--border); }
+  .plan-features li::before { content: '✓'; position: absolute; left: 0; color: var(--accent2); font-weight: 700; }
+
+  /* CALLOUT */
+  .callout { border-radius: 10px; padding: 16px 20px; margin: 20px 0; border-left: 3px solid; font-size: 14px; }
+  .callout-info { background: rgba(88,166,255,0.08); border-color: var(--accent); color: #a5c8f0; }
+  .callout-success { background: rgba(63,185,80,0.08); border-color: var(--accent2); color: #a5d6a7; }
+  .callout-warning { background: rgba(227,179,65,0.08); border-color: var(--yellow); color: #ffe082; }
+  .callout strong { display: block; margin-bottom: 4px; }
+
+  /* CHECKLIST */
+  .checklist { list-style: none; padding: 0; margin: 16px 0; }
+  .checklist li { display: flex; align-items: flex-start; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13.5px; color: #c9d1d9; }
+  .checklist li:last-child { border-bottom: none; }
+  .checklist li::before { content: '□'; color: var(--accent); font-size: 16px; flex-shrink: 0; margin-top: -1px; }
+
+  /* SCALING LADDER */
+  .ladder { margin: 20px 0; }
+  .ladder-row { display: flex; align-items: stretch; border-bottom: 1px solid var(--border); }
+  .ladder-row:first-child { border-top: 1px solid var(--border); }
+  .ladder-cell { padding: 12px 16px; font-size: 13px; }
+  .ladder-cell:nth-child(1) { width: 120px; font-weight: 600; color: var(--accent); }
+  .ladder-cell:nth-child(2) { width: 110px; color: var(--accent2); }
+  .ladder-cell:nth-child(3) { flex: 1; color: var(--accent3); }
+  .ladder-cell:nth-child(4) { flex: 1.2; color: var(--muted); }
+  .ladder-header .ladder-cell { background: var(--bg3); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: var(--muted) !important; }
+
+  /* SECTION ICONS */
+  .icon-sys { background: rgba(88,166,255,0.15); }
+  .icon-db { background: rgba(63,185,80,0.15); }
+  .icon-host { background: rgba(255,166,87,0.15); }
+  .icon-scale { background: rgba(210,168,255,0.15); }
+
+  /* COST */
+  .cost-card { background: var(--bg2); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; margin: 20px 0; }
+  .cost-header { background: var(--bg3); padding: 12px 20px; font-size: 13px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 1px solid var(--border); }
+  .cost-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 20px; border-bottom: 1px solid var(--border); font-size: 13.5px; }
+  .cost-row:last-child { border-bottom: none; }
+  .cost-row .service { color: var(--text); }
+  .cost-row .amount { color: var(--accent2); font-weight: 600; font-family: monospace; }
+  .cost-total { background: rgba(63,185,80,0.08); font-weight: 700; }
+  .cost-total .service { color: var(--accent2); }
+  .cost-total .amount { color: var(--accent2); font-size: 15px; }
+
+  /* SECTION DIVIDER */
+  .doc-divider { display: flex; align-items: center; gap: 16px; margin: 48px 0; }
+  .doc-divider span { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; white-space: nowrap; }
+  .doc-divider div { flex: 1; height: 1px; background: var(--border); }
+
+  @media (max-width: 900px) { nav { display: none; } main { margin-left: 0; } .topbar { left: 0; } .plan-grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">
+    <h2>Dev Docs</h2>
+    <p>Multi-Vendor SaaS Platform</p>
+  </div>
+
+  <div class="nav-section">System Design</div>
+  <a href="#overview">What We're Building</a>
+  <a href="#business-flow">Business Flow</a>
+  <a href="#plans">Pricing Plans</a>
+  <a href="#architecture">Architecture</a>
+  <a href="#services">Service Responsibilities</a>
+  <a href="#provisioning">Provisioning Flow</a>
+  <a href="#tech-stack">Tech Stack</a>
+  <a href="#security">Security Model</a>
+  <a href="#phases">Dev Phases</a>
+
+  <div class="nav-section">Database Architecture</div>
+  <a href="#db-problem">The Core Problem</a>
+  <a href="#db-models">3 Models Compared</a>
+  <a href="#db-schema">Schema-Per-Tenant</a>
+  <a href="#db-tables">Table Design</a>
+  <a href="#db-migrations">Migrations</a>
+  <a href="#db-pooling">Connection Pooling</a>
+  <a href="#db-replicas">Read Replicas</a>
+  <a href="#db-caching">Redis Caching</a>
+  <a href="#db-backups">Backups</a>
+  <a href="#db-checklist">Isolation Checklist</a>
+
+  <div class="nav-section">Hosting & Domains</div>
+  <a href="#hosting">Infrastructure Overview</a>
+  <a href="#subdomains">Tenant Subdomains</a>
+  <a href="#custom-domains">Custom Domains (CF for SaaS)</a>
+  <a href="#manual-ssl">Manual SSL (Alt)</a>
+  <a href="#routing">Request Routing</a>
+  <a href="#load-balancing">Load Balancing</a>
+  <a href="#autoscaling">Auto-Scaling</a>
+  <a href="#cdn">CDN</a>
+  <a href="#ssl">SSL / HTTPS</a>
+  <a href="#dns">DNS Records</a>
+  <a href="#costs">Cost Breakdown</a>
+
+  <div class="nav-section">Scaling Strategy</div>
+  <a href="#scale-philosophy">Philosophy</a>
+  <a href="#scale-ladder">Scaling Ladder</a>
+  <a href="#scale-api">API Scaling</a>
+  <a href="#scale-db">Database Scaling</a>
+  <a href="#scale-cache">Cache Strategy</a>
+  <a href="#scale-jobs">Background Jobs</a>
+  <a href="#scale-region">Multi-Region</a>
+  <a href="#scale-obs">Observability</a>
+  <a href="#scale-deploy">Zero-Downtime Deploy</a>
+  <a href="#scale-dr">Disaster Recovery</a>
+</nav>
+
+<div class="topbar">
+  <a href="index.html">← Manager View</a>
+  <span>›</span>
+  <span>Developer Documentation</span>
+  <div class="topbar-right"><a href="index.html">Switch to Presentation</a></div>
+</div>
+
+<main>
+
+<div class="page-header" id="overview">
+  <div class="badge">Developer Reference</div>
+  <h1>Multi-Vendor SaaS Platform</h1>
+  <p>Full technical system design. Architecture decisions, database schemas, infrastructure setup, and scaling playbook for a Shopify-style multi-tenant B2B portal platform.</p>
+</div>
+
+<!-- ══════════════ SYSTEM DESIGN ══════════════ -->
+
+<section id="business-flow">
+  <h2><span class="icon icon-sys">🗺</span>Business Flow (End to End)</h2>
+  <div class="flow">
+    <div class="flow-step"><div class="flow-num">1</div><div class="flow-content"><strong>Lands on Marketing Site</strong><p>yourplatform.com — Next.js + Vercel, SEO-optimised</p></div></div>
+    <div class="flow-step"><div class="flow-connector"></div></div>
+    <div class="flow-step"><div class="flow-num">2</div><div class="flow-content"><strong>Signs Up — FREE TRIAL (7 days)</strong><p>Email + password OR Google/GitHub OAuth · No credit card required</p></div></div>
+    <div class="flow-step"><div class="flow-connector"></div></div>
+    <div class="flow-step"><div class="flow-num">3</div><div class="flow-content"><strong>Chooses a Plan</strong><p>Starter $20/mo · Pro $40/mo · Enterprise $99/mo</p></div></div>
+    <div class="flow-step"><div class="flow-connector"></div></div>
+    <div class="flow-step"><div class="flow-num">4</div><div class="flow-content"><strong>Stripe Payment</strong><p>Subscription created · Trial period activated · Billing after 7 days</p></div></div>
+    <div class="flow-step"><div class="flow-connector"></div></div>
+    <div class="flow-step"><div class="flow-num">5</div><div class="flow-content"><strong>Onboarding Wizard</strong><p>Company name · logo · industry · Invite team members · Initial portal config</p></div></div>
+    <div class="flow-step"><div class="flow-connector"></div></div>
+    <div class="flow-step"><div class="flow-num">6</div><div class="flow-content"><strong>Domain Configuration</strong><p>Subdomain: <code>acme.yourplatform.com</code> (instant, free) &nbsp;OR&nbsp; Custom domain: <code>portal.acme-corp.com</code></p></div></div>
+    <div class="flow-step"><div class="flow-connector"></div></div>
+    <div class="flow-step"><div class="flow-num">7</div><div class="flow-content"><strong>B2B Portal is LIVE</strong><p>Fully isolated environment · Tenant manages from admin dashboard</p></div></div>
+  </div>
+</section>
+
+<section id="plans">
+  <h2><span class="icon icon-sys">💳</span>Pricing Plans</h2>
+  <div class="plan-grid">
+    <div class="plan-card">
+      <div class="plan-name">Starter</div>
+      <div class="plan-price">$20<span>/month</span></div>
+      <ul class="plan-features">
+        <li>5 users</li><li>1 custom domain</li><li>Basic B2B portal</li>
+        <li>Email support</li><li>Schema-isolated DB</li>
+      </ul>
+    </div>
+    <div class="plan-card featured">
+      <div class="plan-name">Pro</div>
+      <div class="plan-price">$40<span>/month</span></div>
+      <ul class="plan-features">
+        <li>25 users</li><li>3 custom domains</li><li>Advanced portal features</li>
+        <li>Priority support</li><li>Schema-isolated DB</li><li>Advanced analytics</li>
+      </ul>
+    </div>
+    <div class="plan-card">
+      <div class="plan-name">Enterprise</div>
+      <div class="plan-price">$99<span>/month</span></div>
+      <ul class="plan-features">
+        <li>Unlimited users</li><li>Unlimited custom domains</li><li>White-label portal</li>
+        <li>Dedicated account manager</li><li>Dedicated DB cluster</li><li>SLA guarantee</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="architecture">
+  <h2><span class="icon icon-sys">🏗</span>High-Level Architecture</h2>
+  <div class="diagram">                     ┌──────────────────────────────────┐
+                     │       CLOUDFLARE EDGE              │
+                     │  DDoS · WAF · CDN · SSL Termination │
+                     │    Global PoPs in 300+ cities        │
+                     └───────────────┬──────────────────────┘
+                                     │
+         ┌───────────────────────────┼────────────────────────┐
+         │                           │                        │
+┌────────▼────────┐      ┌───────────▼──────────┐  ┌─────────▼────────┐
+│  Marketing Site  │      │  Platform Dashboard   │  │  Tenant Portals  │
+│ yourplatform.com │      │  app.yourplatform.com │  │ acme.yourplat.   │
+│ Next.js + Vercel │      │                       │  │ portal.acme.com  │
+└────────┬────────┘      └───────────┬──────────┘  └─────────┬────────┘
+         └───────────────────────────┼────────────────────────┘
+                                     │
+                          ┌──────────▼──────────┐
+                          │     API GATEWAY       │
+                          │   Kong / AWS APIGW    │
+                          │  Rate limit · Auth    │
+                          │  Routing · Tenant ctx │
+                          └──────────┬──────────┘
+                                     │
+       ┌─────────────────────────────┼─────────────────────────────┐
+       │                             │                             │
+┌──────▼──────┐           ┌──────────▼──────────┐        ┌────────▼────────┐
+│ Auth Service │           │   Core API Service   │        │ Billing Service  │
+│  Clerk/JWT   │           │  NestJS · GraphQL    │        │  Stripe · Plans  │
+│  OAuth · MFA │           │  Business logic      │        │  Dunning · Hooks │
+└──────┬──────┘           └──────────┬──────────┘        └────────┬────────┘
+       └─────────────────────────────┼─────────────────────────────┘
+                                     │
+       ┌─────────────────────────────┼─────────────────────────────┐
+       │                             │                             │
+┌──────▼──────┐           ┌──────────▼──────────┐        ┌────────▼────────┐
+│Tenant Service│           │   Event Bus (Kafka)  │        │ Domain Service   │
+│ Provisioning │           │   Async messaging    │        │ DNS verify · SSL │
+│ Config store │           │   Fan-out events     │        │ Custom hostnames │
+└──────┬──────┘           └──────────┬──────────┘        └────────┬────────┘
+       └─────────────────────────────┼─────────────────────────────┘
+                                     │
+               ┌─────────────────────┼─────────────────────┐
+               │                     │                     │
+     ┌─────────▼───────┐   ┌─────────▼───────┐  ┌─────────▼──────┐
+     │   PostgreSQL 16   │   │   Redis Cache    │  │     AWS S3      │
+     │  Schema-per-tenant│   │  Sessions · Flags│  │  File storage   │
+     │  RLS · Replicas   │   │  Domain lookup   │  │  Per-tenant     │
+     └──────────────────┘   └─────────────────┘  └────────────────┘</div>
+</section>
+
+<section id="services">
+  <h2><span class="icon icon-sys">⚙</span>Service Responsibilities</h2>
+  <div class="card-grid">
+    <div class="card"><h4>🔐 Auth Service</h4><ul><li>Issues JWT with tenant context embedded</li><li>OAuth (Google, GitHub, Microsoft)</li><li>MFA enforcement per tenant policy</li><li>Session management</li><li>Impersonation for support team</li></ul></div>
+    <div class="card"><h4>🧠 Core API Service</h4><ul><li>All business logic</li><li>Tenant CRUD operations</li><li>User management within tenants</li><li>Portal configuration APIs</li><li>Feature gate checks on every request</li></ul></div>
+    <div class="card"><h4>💳 Billing Service</h4><ul><li>Stripe subscription lifecycle</li><li>Trial management and expiry</li><li>Plan upgrade / downgrade</li><li>Dunning (failed payment retries)</li><li>Invoice generation</li></ul></div>
+    <div class="card"><h4>🏢 Tenant Service</h4><ul><li>Provisioning pipeline orchestrator</li><li>Company settings and config</li><li>Team member management</li><li>Onboarding state tracking</li></ul></div>
+    <div class="card"><h4>🌐 Domain Service</h4><ul><li>Custom domain DNS verification</li><li>SSL issuance via Cloudflare for SaaS</li><li>Domain → tenant mapping (Redis cached)</li><li>Health monitoring of tenant domains</li></ul></div>
+    <div class="card"><h4>📧 Notification Service</h4><ul><li>Transactional emails (Resend)</li><li>In-app notifications</li><li>Webhook delivery to tenants</li><li>Retry with exponential backoff</li></ul></div>
+  </div>
+</section>
+
+<section id="provisioning">
+  <h2><span class="icon icon-sys">🔄</span>New Tenant Provisioning Flow</h2>
+  <div class="diagram">1. User submits signup form
+        ↓
+2. Auth Service creates user account
+        ↓
+3. Billing Service creates Stripe customer + trial subscription
+        ↓
+4. Tenant Service fires "TenantCreated" event → Kafka
+        ↓
+5. Kafka fans out to consumers IN PARALLEL:
+   ├── Provisioning Worker  →  CREATE SCHEMA tenant_xxx; run migrations
+   ├── Storage Worker       →  create S3 prefix: s3://bucket/tenant_xxx/
+   ├── Email Worker         →  send welcome email via Resend
+   └── Analytics Worker     →  track signup in Segment / Mixpanel
+        ↓
+6. "TenantReady" event fires when all workers complete
+        ↓
+7. User can now access dashboard and B2B portal</div>
+</section>
+
+<section id="tech-stack">
+  <h2><span class="icon icon-sys">🛠</span>Technology Stack</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Layer</th><th>Technology</th><th>Reason</th></tr></thead>
+      <tbody>
+        <tr><td>Frontend</td><td><span class="tag tag-blue">Next.js 14 (App Router)</span></td><td>SSR, SEO, edge middleware, preview deployments</td></tr>
+        <tr><td>UI Components</td><td><span class="tag tag-purple">shadcn/ui + Tailwind</span></td><td>Accessible, modern, no design system needed</td></tr>
+        <tr><td>API</td><td><span class="tag tag-blue">NestJS (TypeScript)</span></td><td>Structured, DI, testable, scales to large team</td></tr>
+        <tr><td>API Protocol</td><td><span class="tag tag-orange">tRPC (internal) + REST (external)</span></td><td>Type-safe end-to-end · REST for webhooks/3rd party</td></tr>
+        <tr><td>Auth</td><td><span class="tag tag-green">Clerk</span></td><td>SSO, MFA, SAML, OAuth all built-in</td></tr>
+        <tr><td>Payments</td><td><span class="tag tag-purple">Stripe</span></td><td>Industry standard, best dunning tooling</td></tr>
+        <tr><td>Primary DB</td><td><span class="tag tag-blue">PostgreSQL 16</span></td><td>RLS, schemas, JSONB — perfect for multi-tenancy</td></tr>
+        <tr><td>Cache</td><td><span class="tag tag-red">Redis (Upstash)</span></td><td>Serverless-friendly, ~$0 to start</td></tr>
+        <tr><td>Queue</td><td><span class="tag tag-orange">BullMQ</span></td><td>Redis-based, priority queues, retry built-in</td></tr>
+        <tr><td>Event Bus</td><td><span class="tag tag-yellow">Kafka (MSK) / SQS</span></td><td>Async service communication, fan-out events</td></tr>
+        <tr><td>File Storage</td><td><span class="tag tag-orange">AWS S3</span></td><td>Infinitely scalable, $0.023/GB</td></tr>
+        <tr><td>CDN / Edge</td><td><span class="tag tag-orange">Cloudflare</span></td><td>DDoS, WAF, best free tier, 300+ PoPs</td></tr>
+        <tr><td>Custom Domains</td><td><span class="tag tag-orange">Cloudflare for SaaS</span></td><td>Automatic SSL for all tenant custom domains</td></tr>
+        <tr><td>Email</td><td><span class="tag tag-blue">Resend</span></td><td>Developer-friendly, great deliverability</td></tr>
+        <tr><td>Containers</td><td><span class="tag tag-green">Docker + ECS Fargate</span></td><td>Serverless containers, auto-scaling</td></tr>
+        <tr><td>IaC</td><td><span class="tag tag-purple">Terraform</span></td><td>Reproducible infra, version-controlled</td></tr>
+        <tr><td>Observability</td><td><span class="tag tag-yellow">Datadog / Grafana Stack</span></td><td>Logs, metrics, distributed traces</td></tr>
+        <tr><td>Feature Flags</td><td><span class="tag tag-blue">Unleash (self-hosted)</span></td><td>Plan gating, gradual rollouts</td></tr>
+        <tr><td>CI/CD</td><td><span class="tag tag-green">GitHub Actions</span></td><td>Standard, free for public repos</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="security">
+  <h2><span class="icon icon-sys">🔒</span>Security Model</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Layer</th><th>Mechanism</th></tr></thead>
+      <tbody>
+        <tr><td>Edge</td><td>Cloudflare WAF + DDoS protection — attacks never reach origin</td></tr>
+        <tr><td>Transport</td><td>TLS 1.3 everywhere · HSTS headers force HTTPS</td></tr>
+        <tr><td>Authentication</td><td>JWT (15min TTL) + Refresh token (30d, httpOnly cookie)</td></tr>
+        <tr><td>Authorization</td><td>RBAC within tenant + plan-based feature gates on every endpoint</td></tr>
+        <tr><td>Tenant Isolation</td><td>PostgreSQL schema per tenant + Row Level Security (double lock)</td></tr>
+        <tr><td>Secrets</td><td>AWS Secrets Manager — never hardcoded, never in .env committed to git</td></tr>
+        <tr><td>Rate Limiting</td><td>Per-tenant, per-endpoint at API Gateway layer</td></tr>
+        <tr><td>Audit Log</td><td>Append-only immutable log: every write with actor + tenantId + IP</td></tr>
+        <tr><td>Data at Rest</td><td>AES-256 encryption on all RDS + S3 storage</td></tr>
+        <tr><td>Input Validation</td><td>Zod schemas at every API boundary — reject malformed input early</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="phases">
+  <h2><span class="icon icon-sys">📅</span>Development Phases</h2>
+  <div class="card-grid">
+    <div class="card"><h4>Phase 1 — Foundation <span class="tag tag-blue">Weeks 1-4</span></h4><ul><li>Auth (Clerk) + signup flow</li><li>Stripe trial + subscription</li><li>Tenant provisioning pipeline</li><li>Basic dashboard</li></ul></div>
+    <div class="card"><h4>Phase 2 — Core Features <span class="tag tag-green">Weeks 5-8</span></h4><ul><li>Custom domain setup (CF for SaaS)</li><li>Feature flag + plan enforcement</li><li>B2B portal integration</li><li>Onboarding wizard</li></ul></div>
+    <div class="card"><h4>Phase 3 — Operations <span class="tag tag-orange">Weeks 9-12</span></h4><ul><li>Dunning flow (failed payments)</li><li>Observability stack</li><li>Internal admin dashboard</li><li>Tenant impersonation for support</li></ul></div>
+    <div class="card"><h4>Phase 4 — Scale <span class="tag tag-purple">As Needed</span></h4><ul><li>Read replicas for heavy tenants</li><li>Dedicated DB for enterprise</li><li>Multi-region deployment</li><li>Horizontal service scaling</li></ul></div>
+  </div>
+</section>
+
+
+<!-- ══════════════ DATABASE ARCHITECTURE ══════════════ -->
+
+<div class="doc-divider"><span style="color:var(--accent2)">Database Architecture</span><div></div></div>
+
+<section id="db-problem">
+  <h2><span class="icon icon-db">🗄</span>The Core Problem</h2>
+  <p>When 1000 companies all use your platform, their data must be completely isolated, independently scalable, efficiently stored, and easy to back up per tenant.</p>
+  <div class="callout callout-warning">
+    <strong>The fundamental question:</strong> How do you store data for 1000 companies without running 1000 databases, while guaranteeing Company A can never see Company B's data — even if there's a bug?
+  </div>
+</section>
+
+<section id="db-models">
+  <h2><span class="icon icon-db">📊</span>Three Multi-Tenancy Models</h2>
+
+  <h3>Model 1 — Shared DB, Shared Tables (Row-Level Isolation)</h3>
+  <div class="diagram">┌───────────────────────────────────────────────────┐
+│              orders table (ALL tenants mixed)       │
+│  id │ tenant_id │ customer │ total │  ...           │
+│─────┼───────────┼──────────┼───────┼───────         │
+│  1  │ tenant_A  │ John     │ $100  │  ...           │
+│  2  │ tenant_B  │ Alice    │ $200  │  ...  ← mixed! │
+│  3  │ tenant_A  │ Mary     │  $50  │  ...           │
+└───────────────────────────────────────────────────┘
+App must add WHERE tenant_id = ? to EVERY query.</div>
+  <p><strong style="color:var(--accent2)">PROS:</strong> Simple, cheap, easy to set up &nbsp;&nbsp;|&nbsp;&nbsp; <strong style="color:var(--accent3)">CONS:</strong> Bug in app = data leak · Noisy tenant hurts all · Hard to export per-tenant</p>
+
+  <h3>Model 2 — Shared DB, Separate Schema <span class="tag tag-green">Our Choice</span></h3>
+  <div class="diagram">┌──────────────────────────────────────────────────────────┐
+│                    PostgreSQL Database                     │
+│                                                           │
+│  ┌──────────────┐   ┌──────────────┐   ┌─────────────┐  │
+│  │ schema:       │   │ schema:       │   │ schema:     │  │
+│  │ tenant_acme   │   │ tenant_globex │   │ public      │  │
+│  │               │   │               │   │ (platform)  │  │
+│  │ orders        │   │ orders        │   │ tenants     │  │
+│  │ users         │   │ users         │   │ billing     │  │
+│  │ products      │   │ products      │   │ plans       │  │
+│  └──────────────┘   └──────────────┘   └─────────────┘  │
+└──────────────────────────────────────────────────────────┘
+App runs: SET search_path = 'tenant_acme', public
+All queries automatically hit the right schema.</div>
+  <p><strong style="color:var(--accent2)">PROS:</strong> Strong isolation · Easy per-tenant dump/restore · Bug can't cross schemas &nbsp;&nbsp;|&nbsp;&nbsp; <strong style="color:var(--accent3)">CONS:</strong> Migrations must run per-schema · Harder to aggregate cross-tenant</p>
+
+  <h3>Model 3 — Separate Database Per Tenant</h3>
+  <p>Each tenant gets their own PostgreSQL instance. Maximum isolation but $50+/month per tenant minimum. <strong>Use only for enterprise customers on $200+/month plans.</strong></p>
+
+  <div class="callout callout-success">
+    <strong>Key insight:</strong> Schema-per-tenant gives 95% of the isolation benefits of separate databases, at 5% of the cost. This is what Shopify and HubSpot use.
+  </div>
+</section>
+
+<section id="db-schema">
+  <h2><span class="icon icon-db">🔧</span>Schema-Per-Tenant Implementation</h2>
+
+  <h3>Step 1: Tenant Registry</h3>
+  <div class="code-header"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div> SQL — public schema</div>
+  <pre class="code"><span style="color:#6e7681">-- Lives in 'public' schema — your platform's own tables</span>
+<span style="color:#ff7b72">CREATE TABLE</span> public.tenants (
+  id            UUID <span style="color:#ff7b72">PRIMARY KEY DEFAULT</span> gen_random_uuid(),
+  slug          TEXT <span style="color:#ff7b72">UNIQUE NOT NULL</span>,      <span style="color:#6e7681">-- 'acme-corp'</span>
+  name          TEXT <span style="color:#ff7b72">NOT NULL</span>,
+  plan          TEXT <span style="color:#ff7b72">NOT NULL DEFAULT</span> <span style="color:#a5d6ff">'trial'</span>,
+  status        TEXT <span style="color:#ff7b72">NOT NULL DEFAULT</span> <span style="color:#a5d6ff">'provisioning'</span>,
+  db_schema     TEXT <span style="color:#ff7b72">UNIQUE NOT NULL</span>,      <span style="color:#6e7681">-- 'tenant_acme_corp'</span>
+  db_cluster    TEXT <span style="color:#ff7b72">DEFAULT</span> <span style="color:#a5d6ff">'primary'</span>,    <span style="color:#6e7681">-- enterprise: 'cluster-eu-1'</span>
+  stripe_customer_id TEXT <span style="color:#ff7b72">UNIQUE</span>,
+  trial_ends_at TIMESTAMPTZ,
+  created_at    TIMESTAMPTZ <span style="color:#ff7b72">DEFAULT</span> now()
+);</pre>
+
+  <h3>Step 2: Provisioning a New Tenant</h3>
+  <div class="code-header"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div> SQL — run at signup</div>
+  <pre class="code"><span style="color:#6e7681">-- 1. Create isolated namespace</span>
+<span style="color:#ff7b72">CREATE SCHEMA</span> tenant_acme_corp;
+
+<span style="color:#6e7681">-- 2. Create tenant tables inside it</span>
+<span style="color:#ff7b72">CREATE TABLE</span> tenant_acme_corp.users (
+  id         UUID <span style="color:#ff7b72">PRIMARY KEY DEFAULT</span> gen_random_uuid(),
+  email      TEXT <span style="color:#ff7b72">UNIQUE NOT NULL</span>,
+  name       TEXT,
+  role       TEXT <span style="color:#ff7b72">NOT NULL DEFAULT</span> <span style="color:#a5d6ff">'member'</span>, <span style="color:#6e7681">-- owner|admin|member|viewer</span>
+  created_at TIMESTAMPTZ <span style="color:#ff7b72">DEFAULT</span> now()
+);
+
+<span style="color:#ff7b72">CREATE TABLE</span> tenant_acme_corp.orders (
+  id          UUID <span style="color:#ff7b72">PRIMARY KEY DEFAULT</span> gen_random_uuid(),
+  customer_id UUID <span style="color:#ff7b72">REFERENCES</span> tenant_acme_corp.users(id),
+  total       DECIMAL(<span style="color:#79c0ff">10</span>,<span style="color:#79c0ff">2</span>) <span style="color:#ff7b72">NOT NULL</span>,
+  status      TEXT <span style="color:#ff7b72">NOT NULL DEFAULT</span> <span style="color:#a5d6ff">'pending'</span>,
+  created_at  TIMESTAMPTZ <span style="color:#ff7b72">DEFAULT</span> now()
+);
+
+<span style="color:#6e7681">-- 3. Enable RLS as second defence layer</span>
+<span style="color:#ff7b72">ALTER TABLE</span> tenant_acme_corp.orders <span style="color:#ff7b72">ENABLE ROW LEVEL SECURITY</span>;
+
+<span style="color:#6e7681">-- 4. Register in tenant registry</span>
+<span style="color:#ff7b72">INSERT INTO</span> public.tenants (slug, name, db_schema)
+<span style="color:#ff7b72">VALUES</span> (<span style="color:#a5d6ff">'acme-corp'</span>, <span style="color:#a5d6ff">'Acme Corporation'</span>, <span style="color:#a5d6ff">'tenant_acme_corp'</span>);</pre>
+
+  <h3>Step 3: Tenant Middleware — Every API Request</h3>
+  <div class="code-header"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div> TypeScript — NestJS middleware</div>
+  <pre class="code"><span style="color:#6e7681">// Runs on EVERY request — automatically scopes all DB queries to tenant</span>
+<span style="color:#ff7b72">async function</span> <span style="color:#d2a8ff">tenantMiddleware</span>(req, res, next) {
+  <span style="color:#ff7b72">const</span> { tenantId } = req.user; <span style="color:#6e7681">// set by auth middleware</span>
+
+  <span style="color:#6e7681">// Redis cached (~1ms) — DB fallback only on cache miss</span>
+  <span style="color:#ff7b72">const</span> schema = <span style="color:#ff7b72">await</span> redis.get(<span style="color:#a5d6ff">`tenant:schema:<span style="color:#ffa657">${tenantId}</span>`</span>)
+    ?? <span style="color:#ff7b72">await</span> db.query(<span style="color:#a5d6ff">'SELECT db_schema FROM tenants WHERE id = $1'</span>, [tenantId]);
+
+  <span style="color:#6e7681">// All queries in this request automatically hit the right tenant tables</span>
+  <span style="color:#ff7b72">await</span> db.query(<span style="color:#a5d6ff">`SET search_path = '<span style="color:#ffa657">${schema}</span>', public`</span>);
+
+  next(); <span style="color:#6e7681">// No WHERE tenant_id = ? needed anywhere downstream</span>
+}</pre>
+</section>
+
+<section id="db-tables">
+  <h2><span class="icon icon-db">📋</span>Database Table Design</h2>
+
+  <h3>Public Schema (Platform Tables)</h3>
+  <div class="code-header"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div> SQL — public schema</div>
+  <pre class="code"><span style="color:#ff7b72">CREATE TABLE</span> public.subscriptions (
+  id                    UUID <span style="color:#ff7b72">PRIMARY KEY DEFAULT</span> gen_random_uuid(),
+  tenant_id             UUID <span style="color:#ff7b72">REFERENCES</span> public.tenants(id),
+  stripe_subscription_id TEXT <span style="color:#ff7b72">UNIQUE NOT NULL</span>,
+  plan                  TEXT <span style="color:#ff7b72">NOT NULL</span>,
+  status                TEXT <span style="color:#ff7b72">NOT NULL</span>, <span style="color:#6e7681">-- trialing|active|past_due|cancelled</span>
+  current_period_end    TIMESTAMPTZ,
+  cancel_at             TIMESTAMPTZ
+);
+
+<span style="color:#ff7b72">CREATE TABLE</span> public.custom_domains (
+  id          UUID <span style="color:#ff7b72">PRIMARY KEY DEFAULT</span> gen_random_uuid(),
+  tenant_id   UUID <span style="color:#ff7b72">REFERENCES</span> public.tenants(id),
+  domain      TEXT <span style="color:#ff7b72">UNIQUE NOT NULL</span>, <span style="color:#6e7681">-- 'portal.acme-corp.com'</span>
+  status      TEXT <span style="color:#ff7b72">NOT NULL DEFAULT</span> <span style="color:#a5d6ff">'pending'</span>,
+              <span style="color:#6e7681">-- pending | verified | active | failed</span>
+  ssl_status  TEXT <span style="color:#ff7b72">DEFAULT</span> <span style="color:#a5d6ff">'pending'</span>,
+  verified_at TIMESTAMPTZ,
+  created_at  TIMESTAMPTZ <span style="color:#ff7b72">DEFAULT</span> now()
+);
+
+<span style="color:#ff7b72">CREATE TABLE</span> public.audit_logs (
+  id         UUID <span style="color:#ff7b72">PRIMARY KEY DEFAULT</span> gen_random_uuid(),
+  tenant_id  UUID <span style="color:#ff7b72">REFERENCES</span> public.tenants(id),
+  actor_id   UUID <span style="color:#ff7b72">NOT NULL</span>,
+  action     TEXT <span style="color:#ff7b72">NOT NULL</span>,   <span style="color:#6e7681">-- 'order.created', 'user.deleted'</span>
+  resource   TEXT,
+  metadata   JSONB,
+  ip_address INET,
+  created_at TIMESTAMPTZ <span style="color:#ff7b72">DEFAULT</span> now()
+);
+<span style="color:#6e7681">-- NEVER UPDATE OR DELETE audit_logs rows — append-only</span>
+
+<span style="color:#ff7b72">CREATE TABLE</span> public.feature_flags (
+  plan        TEXT <span style="color:#ff7b72">NOT NULL</span>,
+  feature     TEXT <span style="color:#ff7b72">NOT NULL</span>,
+  enabled     BOOLEAN <span style="color:#ff7b72">NOT NULL DEFAULT</span> true,
+  limit_value INTEGER, <span style="color:#6e7681">-- e.g. max_users: 5 for starter, 25 for pro</span>
+  <span style="color:#ff7b72">PRIMARY KEY</span> (plan, feature)
+);</pre>
+
+  <h3>Tenant Schema Tables (created fresh per tenant)</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Table</th><th>Key Columns</th><th>Purpose</th></tr></thead>
+      <tbody>
+        <tr><td><code>users</code></td><td>id, email, role, avatar_url, last_login_at</td><td>Tenant's team members (owner|admin|member|viewer)</td></tr>
+        <tr><td><code>team_invitations</code></td><td>email, role, token, expires_at, accepted_at</td><td>Pending team invites</td></tr>
+        <tr><td><code>portal_config</code></td><td>company_name, logo_url, primary_color, custom_css, features JSONB</td><td>B2B portal branding + config</td></tr>
+        <tr><td><em>+ B2B portal tables</em></td><td>—</td><td>All B2B portal data (orders, products, dealers…) lives here too</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="db-migrations">
+  <h2><span class="icon icon-db">🔄</span>Migrations Across All Tenant Schemas</h2>
+  <div class="callout callout-warning">
+    <strong>Key complexity:</strong> When you add a new column, you must run the migration against EVERY tenant schema — not just once. Each schema has its own <code>schema_migrations</code> table.
+  </div>
+  <div class="code-header"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div> TypeScript — migration runner</div>
+  <pre class="code"><span style="color:#ff7b72">async function</span> <span style="color:#d2a8ff">runMigrations</span>() {
+  <span style="color:#6e7681">// 1. Migrate platform tables first</span>
+  <span style="color:#ff7b72">await</span> <span style="color:#d2a8ff">runMigration</span>(<span style="color:#a5d6ff">'public'</span>, migrationFile);
+
+  <span style="color:#6e7681">// 2. Get all active tenant schemas</span>
+  <span style="color:#ff7b72">const</span> tenants = <span style="color:#ff7b72">await</span> db.query(
+    <span style="color:#a5d6ff">'SELECT db_schema FROM public.tenants WHERE status != $1'</span>,
+    [<span style="color:#a5d6ff">'cancelled'</span>]
+  );
+
+  <span style="color:#6e7681">// 3. Migrate in parallel batches of 10</span>
+  <span style="color:#ff7b72">for</span> (<span style="color:#ff7b72">const</span> batch <span style="color:#ff7b72">of</span> <span style="color:#d2a8ff">chunk</span>(tenants, <span style="color:#79c0ff">10</span>)) {
+    <span style="color:#ff7b72">await</span> Promise.all(
+      batch.map(t => <span style="color:#d2a8ff">runMigration</span>(t.db_schema, migrationFile))
+    );
+  }
+}
+<span style="color:#6e7681">// Every migration must be idempotent — safe to run twice</span></pre>
+</section>
+
+<section id="db-pooling">
+  <h2><span class="icon icon-db">🔌</span>Connection Pooling (PgBouncer)</h2>
+  <p>PostgreSQL handles ~100–200 connections before degrading. With 1000 tenants you'd exhaust this instantly. PgBouncer multiplexes app connections into a small real pool.</p>
+  <div class="diagram">WITHOUT POOLING:
+  1000 active tenants × 1 connection = 1000 connections → DB crashes
+
+WITH PgBouncer (transaction pooling):
+  1000 active tenants → PgBouncer → 50 actual DB connections
+
+              ┌──────────────────────────────────┐
+App servers   │           PgBouncer               │   PostgreSQL
+──────────    │   pool_mode = transaction          │   ──────────
+Server 1 ───►│                                   │
+Server 2 ───►│   Maintains ~50 real connections  ├──► 50 connections
+Server 3 ───►│   Multiplexes 1000s of app conns  │
+Server 4 ───►│                                   │
+              └──────────────────────────────────┘</div>
+  <div class="callout callout-info">
+    <strong>Important:</strong> <code>SET search_path</code> must be set per-transaction, not per-connection. Transaction pooling works perfectly with schema-per-tenant because our middleware sets the path at the start of every transaction.
+  </div>
+</section>
+
+<section id="db-replicas">
+  <h2><span class="icon icon-db">🔁</span>Read Replicas</h2>
+  <p>80% of DB load is reads. Add replicas and route SELECTs there — primary handles only writes.</p>
+  <div class="diagram">                ┌──────────────────┐
+                │   Primary DB      │
+                │   (all writes)    │
+                │   us-east-1       │
+                └────────┬─────────┘
+                         │ async replication (<100ms lag)
+          ┌──────────────┼──────────────┐
+          │              │              │
+┌─────────▼──┐  ┌────────▼──┐  ┌───────▼───┐
+│  Replica 1  │  │ Replica 2  │  │ Replica 3 │
+│  us-east-1  │  │ us-west-2  │  │ eu-west-1 │
+│  (reads)    │  │ (reads)    │  │ (reads)   │
+└─────────────┘  └───────────┘  └───────────┘</div>
+  <div class="code-header"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div> TypeScript — read/write routing</div>
+  <pre class="code"><span style="color:#ff7b72">const</span> primaryDb = <span style="color:#ff7b72">new</span> Pool({ connectionString: PRIMARY_DB_URL });
+<span style="color:#ff7b72">const</span> replicaDb  = <span style="color:#ff7b72">new</span> Pool({ connectionString: REPLICA_DB_URL });
+
+<span style="color:#6e7681">// Usage in services</span>
+<span style="color:#ff7b72">async function</span> <span style="color:#d2a8ff">createOrder</span>(data) {
+  <span style="color:#ff7b72">return</span> primaryDb.query(<span style="color:#a5d6ff">'INSERT INTO orders ...'</span>, data); <span style="color:#6e7681">// write → primary</span>
+}
+
+<span style="color:#ff7b72">async function</span> <span style="color:#d2a8ff">getOrders</span>() {
+  <span style="color:#ff7b72">return</span> replicaDb.query(<span style="color:#a5d6ff">'SELECT * FROM orders ...'</span>);       <span style="color:#6e7681">// read → replica</span>
+}</pre>
+</section>
+
+<section id="db-caching">
+  <h2><span class="icon icon-db">⚡</span>Redis Caching Strategy</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>What to Cache</th><th>Cache Key</th><th>TTL</th><th>Why</th></tr></thead>
+      <tbody>
+        <tr><td>Tenant schema lookup</td><td><code>tenant:schema:{id}</code></td><td>5 min</td><td>Every request needs this</td></tr>
+        <tr><td>Custom domain → tenant</td><td><code>domain:{hostname}</code></td><td>60 sec</td><td>Every incoming portal request</td></tr>
+        <tr><td>Feature flags</td><td><code>features:{id}:{plan}</code></td><td>5 min</td><td>Every API call checks plan limits</td></tr>
+        <tr><td>User session</td><td><code>session:{sessionId}</code></td><td>30 min</td><td>Auth on every request</td></tr>
+        <tr><td>Portal configuration</td><td><code>portal:config:{id}</code></td><td>10 min</td><td>Every page load reads branding</td></tr>
+        <tr><td>Tenant plan/status</td><td><code>tenant:plan:{id}</code></td><td>1 min</td><td>Plan enforcement checks</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="code-header"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div> TypeScript — cache-aside pattern</div>
+  <pre class="code"><span style="color:#ff7b72">async function</span> <span style="color:#d2a8ff">getTenantSchema</span>(tenantId: string): Promise&lt;string&gt; {
+  <span style="color:#ff7b72">const</span> cacheKey = <span style="color:#a5d6ff">`tenant:schema:<span style="color:#ffa657">${tenantId}</span>`</span>;
+
+  <span style="color:#ff7b72">const</span> cached = <span style="color:#ff7b72">await</span> redis.get(cacheKey);
+  <span style="color:#ff7b72">if</span> (cached) <span style="color:#ff7b72">return</span> cached;
+
+  <span style="color:#ff7b72">const</span> result = <span style="color:#ff7b72">await</span> db.query(
+    <span style="color:#a5d6ff">'SELECT db_schema FROM tenants WHERE id = $1'</span>, [tenantId]
+  );
+
+  <span style="color:#ff7b72">await</span> redis.setex(cacheKey, <span style="color:#79c0ff">300</span>, result.rows[<span style="color:#79c0ff">0</span>].db_schema); <span style="color:#6e7681">// 5min TTL</span>
+  <span style="color:#ff7b72">return</span> result.rows[<span style="color:#79c0ff">0</span>].db_schema;
+}</pre>
+  <div class="callout callout-info">
+    <strong>Invalidation rule:</strong> On any update, DELETE the cache key — don't try to update it. Let it rebuild on next access. Simpler and avoids stale data.
+  </div>
+</section>
+
+<section id="db-backups">
+  <h2><span class="icon icon-db">💾</span>Backup Strategy</h2>
+  <div class="diagram">Automated (AWS RDS or Supabase):
+  · Full backup every 24 hours
+  · Transaction logs every 5 minutes (point-in-time recovery)
+  · Retained for 30 days, stored in different region
+
+Per-tenant export (GDPR + enterprise):
+  pg_dump --schema=tenant_acme_corp \
+    --format=custom \
+    --file=acme_corp_backup_$(date +%Y%m%d).dump \
+    yourplatform_db
+
+  → Stored in S3, signed URL sent to tenant owner
+
+Weekly restore test:
+  → Automated restore to isolated cluster
+  → Verify row counts + integrity
+  → Alert on-call if test fails</div>
+</section>
+
+<section id="db-checklist">
+  <h2><span class="icon icon-db">✅</span>Data Isolation Checklist</h2>
+  <ul class="checklist">
+    <li>Schema search_path set at start of EVERY request (not per-connection)</li>
+    <li>No raw SQL queries that bypass tenant context middleware</li>
+    <li>RLS policies enabled on all tenant tables</li>
+    <li>No cross-tenant foreign keys possible</li>
+    <li>Audit log captures every write with tenant_id + actor_id</li>
+    <li>Backup restore tested for single-tenant extraction (schema-level pg_dump)</li>
+    <li>Penetration test: attempt to access another tenant's data via auth bypass</li>
+    <li>No tenant_id exposed in URLs — use opaque UUIDs</li>
+    <li>PgBouncer configured in transaction mode (not session mode)</li>
+    <li>Slow query logging enabled (alert on queries &gt; 100ms)</li>
+  </ul>
+</section>
+
+
+<!-- ══════════════ HOSTING & DOMAINS ══════════════ -->
+
+<div class="doc-divider"><span style="color:var(--accent5)">Hosting & Domain Architecture</span><div></div></div>
+
+<section id="hosting">
+  <h2><span class="icon icon-host">🖥</span>Infrastructure Overview</h2>
+  <div class="diagram">YOUR CODE (GitHub)
+       │ push to main
+       ▼
+GitHub Actions CI/CD
+  1. Run tests
+  2. Build Docker images
+  3. Push to AWS ECR
+  4. Deploy to ECS Fargate
+       │
+       ▼
+┌─────────────────────────────────────────────────────────┐
+│                         AWS                              │
+│  ┌───────────────────┐    ┌───────────────────────────┐  │
+│  │   ECS Fargate      │    │   RDS PostgreSQL           │  │
+│  │  API (2-10 tasks)  │    │  Multi-tenant DB           │  │
+│  │  Auto-scales       │    │  primary + 1 replica       │  │
+│  └───────────────────┘    └───────────────────────────┘  │
+│  ┌───────────────────┐    ┌───────────────────────────┐  │
+│  │   ElastiCache      │    │   S3 Buckets               │  │
+│  │   (Redis)          │    │   tenant-files/            │  │
+│  │   Sessions, cache  │    │   └── tenant_acme/         │  │
+│  └───────────────────┘    └───────────────────────────┘  │
+└─────────────────────────────────────────────────────────┘
+       │
+       ▼ Cloudflare in front of everything
+DNS:
+  yourplatform.com        → Vercel (Next.js frontend)
+  app.yourplatform.com    → Vercel
+  api.yourplatform.com    → AWS ALB
+  *.yourplatform.com      → AWS ALB (wildcard for tenant subdomains)</div>
+</section>
+
+<section id="subdomains">
+  <h2><span class="icon icon-host">🌐</span>Tenant Subdomains (Free, Instant)</h2>
+  <div class="diagram">DNS: *.yourplatform.com  CNAME  your-lb.us-east-1.elb.amazonaws.com
+
+Request: acme-corp.yourplatform.com
+  1. Cloudflare receives (wildcard SSL cert covers *.yourplatform.com)
+  2. Forwards to ALB with Host header intact
+  3. Next.js middleware reads subdomain from Host header:
+     slug = host.replace('.yourplatform.com', '') → 'acme-corp'
+  4. Looks up tenant: acme-corp → tenant_id (Redis cached)
+  5. Renders B2B portal for that tenant</div>
+</section>
+
+<section id="custom-domains">
+  <h2><span class="icon icon-host">🔗</span>Custom Domains — Cloudflare for SaaS</h2>
+  <p>The recommended approach. Cloudflare handles SSL issuance and renewal automatically.</p>
+  <div class="callout callout-info">
+    <strong>One-time platform setup:</strong> Enable "SSL for SaaS" in Cloudflare dashboard. Set fallback origin to your ALB. Create CNAME target: <code>proxy.yourplatform.com → your-lb.amazonaws.com</code>
+  </div>
+  <div class="diagram">TENANT FLOW:
+
+  Step 1: Tenant adds DNS record at their registrar (GoDaddy, etc.)
+    portal.acme-corp.com  CNAME  proxy.yourplatform.com
+
+  Step 2: Tenant enters domain in your dashboard
+
+  Step 3: Your backend calls Cloudflare API:
+    POST /zones/{zone}/custom_hostnames
+    { "hostname": "portal.acme-corp.com", "ssl": { "method": "http", "type": "dv" } }
+
+  Step 4: Cloudflare auto-issues SSL cert (~30-60 seconds, Let's Encrypt)
+
+  Step 5: Request arrives at portal.acme-corp.com
+    → Cloudflare: has valid cert → forwards to ALB
+    → ALB: routes to app server
+    → Next.js middleware: looks up domain → tenant (Redis cached)
+    → Serves tenant's portal
+
+  Cost: ~$2/month per custom domain (Cloudflare charges you)</div>
+</section>
+
+<section id="manual-ssl">
+  <h2><span class="icon icon-host">🔐</span>Manual SSL — Let's Encrypt (Alternative)</h2>
+  <p>Use this only if Cloudflare for SaaS cost is a concern. Significantly more complex to operate.</p>
+  <div class="diagram">Step 1: Tenant adds TXT record for verification
+  _verify.portal.acme-corp.com  TXT  "yourplatform-verify=abc123xyz"
+  Background job polls DNS every 30s until record appears.
+
+Step 2: SSL via ACME protocol (Let's Encrypt)
+  HTTP-01 challenge: serve file at /.well-known/acme-challenge/{token}
+    OR
+  DNS-01 challenge: add TXT to _acme-challenge.portal.acme-corp.com
+  Let's Encrypt verifies → issues 90-day certificate
+
+Step 3: Store cert
+  Private key → AWS Secrets Manager
+  Load balancer configured with cert
+  cert-manager auto-renews before 90-day expiry
+
+Pros: Free   Cons: Complex ops, cert rotation overhead, 90-day renewal</div>
+</section>
+
+<section id="routing">
+  <h2><span class="icon icon-host">🚦</span>Request Routing — Full Lifecycle</h2>
+  <div class="code-header"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div> TypeScript — Next.js middleware.ts</div>
+  <pre class="code"><span style="color:#ff7b72">export async function</span> <span style="color:#d2a8ff">middleware</span>(request: NextRequest) {
+  <span style="color:#ff7b72">const</span> host = request.headers.get(<span style="color:#a5d6ff">'host'</span>); <span style="color:#6e7681">// "portal.acme-corp.com"</span>
+
+  <span style="color:#ff7b72">let</span> tenantId: string | <span style="color:#ff7b72">null</span>;
+
+  <span style="color:#ff7b72">if</span> (host?.endsWith(<span style="color:#a5d6ff">'.yourplatform.com'</span>)) {
+    <span style="color:#6e7681">// Subdomain: extract slug → lookup by slug</span>
+    <span style="color:#ff7b72">const</span> slug = host.replace(<span style="color:#a5d6ff">'.yourplatform.com'</span>, <span style="color:#a5d6ff">''</span>);
+    tenantId = <span style="color:#ff7b72">await</span> <span style="color:#d2a8ff">lookupBySlug</span>(slug);
+  } <span style="color:#ff7b72">else</span> {
+    <span style="color:#6e7681">// Custom domain: lookup by exact hostname (Redis cached)</span>
+    tenantId = <span style="color:#ff7b72">await</span> <span style="color:#d2a8ff">lookupByDomain</span>(host);
+  }
+
+  <span style="color:#ff7b72">if</span> (!tenantId) <span style="color:#ff7b72">return new</span> Response(<span style="color:#a5d6ff">'Not found'</span>, { status: <span style="color:#79c0ff">404</span> });
+
+  <span style="color:#6e7681">// Inject tenant context — API reads X-Tenant-ID on every request</span>
+  <span style="color:#ff7b72">const</span> requestHeaders = <span style="color:#ff7b72">new</span> Headers(request.headers);
+  requestHeaders.set(<span style="color:#a5d6ff">'X-Tenant-ID'</span>, tenantId);
+  <span style="color:#ff7b72">return</span> NextResponse.next({ request: { headers: requestHeaders } });
+}</pre>
+</section>
+
+<section id="load-balancing">
+  <h2><span class="icon icon-host">⚖</span>Load Balancing (AWS ALB)</h2>
+  <div class="diagram">1000 users → AWS ALB → round-robin to healthy containers
+
+  ┌──────────────────────────────────────────────────────────┐
+  │                   AWS ALB (Load Balancer)                 │
+  │                                                          │
+  │  Incoming requests       Distributed to:                 │
+  │  ─────────────────► ┌──► API Container 1 (healthy ✓)     │
+  │  acme.yourplat.com  │    API Container 2 (healthy ✓)     │
+  │  portal.acme.com    ├──► API Container 3 (healthy ✓)     │
+  │                     │    API Container 4 (draining...)   │
+  │                     └──► API Container 5 (starting up)  │
+  └──────────────────────────────────────────────────────────┘
+
+Health checks:
+  GET /health → 200 OK every 30 seconds
+  3 consecutive failures → removed from rotation, zero downtime</div>
+</section>
+
+<section id="autoscaling">
+  <h2><span class="icon icon-host">📈</span>Auto-Scaling (ECS Fargate)</h2>
+  <div class="diagram">Scale-out triggers (add containers):
+  · CPU > 70% for 2 consecutive minutes → +2 containers
+  · Memory > 80% → +2 containers
+  · Request queue depth > 1000 → add containers
+
+Scale-in triggers (remove containers):
+  · CPU < 30% for 10 consecutive minutes → -1 container
+  · Minimum: always keep 2 containers running
+
+Cost comparison:
+  Fixed server 24/7:     ~$500/month flat
+  Fargate auto-scaling:  ~$50/mo (night) to ~$250/mo (peak)
+  Savings: ~60% — pay only for what you use (billed per second)</div>
+</section>
+
+<section id="cdn">
+  <h2><span class="icon icon-host">🌍</span>CDN Strategy</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Asset Type</th><th>Cache-Control Header</th><th>Cloudflare Behaviour</th></tr></thead>
+      <tbody>
+        <tr><td>JS/CSS bundles (hashed filename)</td><td><code>public, max-age=31536000, immutable</code></td><td>Cached at edge for 1 year · served from nearest city</td></tr>
+        <tr><td>Images, fonts</td><td><code>public, max-age=86400</code></td><td>Cached 24h at edge</td></tr>
+        <tr><td>Static HTML (marketing)</td><td><code>public, max-age=3600</code></td><td>Cached 1h · revalidated on deploy</td></tr>
+        <tr><td>API responses</td><td><code>private, no-store</code></td><td>Never cached — user-specific data</td></tr>
+        <tr><td>Authenticated pages</td><td><code>private, no-store</code></td><td>Bypasses cache entirely (Set-Cookie present)</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="ssl">
+  <h2><span class="icon icon-host">🔒</span>SSL / HTTPS Architecture</h2>
+  <div class="diagram">SSL Termination Chain:
+  User ←──HTTPS──→ Cloudflare ←──HTTPS──→ ALB ←──HTTP──→ App
+  (encrypted)      (decrypts)  (re-encrypts) (internal only)
+
+Certificates managed:
+  *.yourplatform.com    → Cloudflare (automatic, zero config)
+  Tenant custom domains → Cloudflare for SaaS (API-driven, auto-renews)
+  Internal ALB ↔ origin → Self-signed or ACM cert
+
+Monitoring:
+  Alert 30 days before any cert expiry
+  Auto-renewal fires 60 days before expiry
+  Never let a cert expire — site goes 100% down</div>
+</section>
+
+<section id="dns">
+  <h2><span class="icon icon-host">📡</span>DNS Records (Cloudflare)</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Record</th><th>Type</th><th>Value</th><th>Purpose</th></tr></thead>
+      <tbody>
+        <tr><td><code>yourplatform.com</code></td><td>A</td><td>Vercel IP</td><td>Marketing site</td></tr>
+        <tr><td><code>www.yourplatform.com</code></td><td>CNAME</td><td>yourplatform.com</td><td>WWW redirect</td></tr>
+        <tr><td><code>app.yourplatform.com</code></td><td>CNAME</td><td>yourplatform.com</td><td>Dashboard</td></tr>
+        <tr><td><code>*.yourplatform.com</code></td><td>CNAME</td><td>your-lb.amazonaws.com</td><td>All tenant subdomains</td></tr>
+        <tr><td><code>api.yourplatform.com</code></td><td>CNAME</td><td>api-lb.amazonaws.com</td><td>API servers</td></tr>
+        <tr><td><code>proxy.yourplatform.com</code></td><td>CNAME</td><td>your-lb.amazonaws.com</td><td>Custom domain CNAME target</td></tr>
+        <tr><td><code>_dmarc.yourplatform.com</code></td><td>TXT</td><td>v=DMARC1; p=reject</td><td>Email security</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="costs">
+  <h2><span class="icon icon-host">💰</span>Infrastructure Cost Breakdown</h2>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+    <div class="cost-card">
+      <div class="cost-header">Early Stage — 0 to 500 Tenants</div>
+      <div class="cost-row"><span class="service">ECS Fargate (2–4 containers)</span><span class="amount">$100–200</span></div>
+      <div class="cost-row"><span class="service">RDS PostgreSQL (db.t3.medium)</span><span class="amount">$50</span></div>
+      <div class="cost-row"><span class="service">ElastiCache Redis (t3.micro)</span><span class="amount">$20</span></div>
+      <div class="cost-row"><span class="service">S3 + data transfer</span><span class="amount">$10–20</span></div>
+      <div class="cost-row"><span class="service">AWS ALB</span><span class="amount">$20</span></div>
+      <div class="cost-row"><span class="service">Cloudflare Pro</span><span class="amount">$20</span></div>
+      <div class="cost-row"><span class="service">Vercel (frontend)</span><span class="amount">$20</span></div>
+      <div class="cost-row cost-total"><span class="service">Total / month</span><span class="amount">~$250–350</span></div>
+      <div class="cost-row"><span class="service" style="color:var(--muted);font-size:12px">Break-even: 13–18 customers @ $20/mo</span><span class="amount" style="color:var(--accent2)">85% margin</span></div>
+    </div>
+    <div class="cost-card">
+      <div class="cost-header">Growth Stage — 500 to 5,000 Tenants</div>
+      <div class="cost-row"><span class="service">ECS Fargate (5–20 containers)</span><span class="amount">$400–800</span></div>
+      <div class="cost-row"><span class="service">RDS (r6g.large + 2 replicas)</span><span class="amount">$400</span></div>
+      <div class="cost-row"><span class="service">ElastiCache (r6g.large)</span><span class="amount">$150</span></div>
+      <div class="cost-row"><span class="service">S3 + CloudFront</span><span class="amount">$100–300</span></div>
+      <div class="cost-row"><span class="service">Cloudflare for SaaS (500 domains)</span><span class="amount">$1,000</span></div>
+      <div class="cost-row"><span class="service">Other (ALB, monitoring, etc.)</span><span class="amount">$300</span></div>
+      <div class="cost-row cost-total"><span class="service">Total / month</span><span class="amount">~$2,500–3,000</span></div>
+      <div class="cost-row"><span class="service" style="color:var(--muted);font-size:12px">2,000 customers @ $30/mo = $60K MRR</span><span class="amount" style="color:var(--accent2)">95% margin</span></div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ══════════════ SCALING STRATEGY ══════════════ -->
+
+<div class="doc-divider"><span style="color:var(--accent4)">Scaling Strategy</span><div></div></div>
+
+<section id="scale-philosophy">
+  <h2><span class="icon icon-scale">🧠</span>Philosophy</h2>
+  <div class="diagram">The biggest mistake: over-engineering before you have customers.
+The second mistake: ignoring scale until the system collapses.
+
+DAY 1:   Build clean foundations
+100 MRR: It works — don't touch it
+1K MRR:  Add monitoring, find the first bottleneck
+10K MRR: Scale that specific bottleneck
+100K MRR: Dedicated SRE team, proper runbooks</div>
+</section>
+
+<section id="scale-ladder">
+  <h2><span class="icon icon-scale">📊</span>Scaling Ladder</h2>
+  <div class="ladder">
+    <div class="ladder-row ladder-header">
+      <div class="ladder-cell">Tenants</div>
+      <div class="ladder-cell">MRR</div>
+      <div class="ladder-cell">What breaks first</div>
+      <div class="ladder-cell">Action</div>
+    </div>
+    <div class="ladder-row"><div class="ladder-cell">0–50</div><div class="ladder-cell">$0–1K</div><div class="ladder-cell">Nothing 🎉</div><div class="ladder-cell">Build features</div></div>
+    <div class="ladder-row"><div class="ladder-cell">50–200</div><div class="ladder-cell">$1K–6K</div><div class="ladder-cell">Nothing yet</div><div class="ladder-cell">Add monitoring</div></div>
+    <div class="ladder-row"><div class="ladder-cell">200–500</div><div class="ladder-cell">$6K–15K</div><div class="ladder-cell">Slow DB queries</div><div class="ladder-cell">Add Redis caching · slow query logging</div></div>
+    <div class="ladder-row"><div class="ladder-cell">500–1K</div><div class="ladder-cell">$15K–30K</div><div class="ladder-cell">API server CPU</div><div class="ladder-cell">Add 2nd container · PgBouncer</div></div>
+    <div class="ladder-row"><div class="ladder-cell">1K–2K</div><div class="ladder-cell">$30K–60K</div><div class="ladder-cell">DB read load</div><div class="ladder-cell">Add read replica · upgrade Redis</div></div>
+    <div class="ladder-row"><div class="ladder-cell">2K–5K</div><div class="ladder-cell">$60K–150K</div><div class="ladder-cell">Background job queues</div><div class="ladder-cell">Dedicated worker servers · S3 lifecycle</div></div>
+    <div class="ladder-row"><div class="ladder-cell">5K–10K</div><div class="ladder-cell">$150K–300K</div><div class="ladder-cell">Single DB cluster</div><div class="ladder-cell">Shard by region · multi-region deploy</div></div>
+    <div class="ladder-row"><div class="ladder-cell">10K+</div><div class="ladder-cell">$300K+</div><div class="ladder-cell">Everything</div><div class="ladder-cell">Dedicated SRE team · chaos engineering</div></div>
+  </div>
+</section>
+
+<section id="scale-api">
+  <h2><span class="icon icon-scale">🔀</span>API Server Scaling</h2>
+  <div class="diagram">The API is stateless — each request carries all needed context (JWT).
+Add containers freely without coordination.
+
+ECS Auto-scaling configuration:
+  Min:      2 containers (always 2 for redundancy)
+  Max:      20 containers (cost ceiling)
+  Scale out: CPU > 70% for 2 min → +2 containers
+  Scale in:  CPU < 30% for 10 min → -1 container
+  Cooldown: 5 min between events (prevent thrashing)
+
+RDS vertical scaling path:
+  Stage 1: db.t3.medium  (2 vCPU, 4GB)  — 0–500 tenants
+  Stage 2: db.r6g.large  (2 vCPU, 16GB) — 500–2000 tenants
+  Stage 3: db.r6g.xlarge (4 vCPU, 32GB) — 2000–5000 tenants
+  Stage 4: db.r6g.2xlarge + read replicas — 5000+ tenants</div>
+</section>
+
+<section id="scale-db">
+  <h2><span class="icon icon-scale">🗃</span>Database Scaling</h2>
+  <h3>Stage 1: Indexing (free performance)</h3>
+  <div class="code-header"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div> SQL — find and fix slow queries first</div>
+  <pre class="code"><span style="color:#6e7681">-- Find slow queries (enable log_min_duration_statement = 100 in RDS)</span>
+<span style="color:#ff7b72">SELECT</span> query, mean_exec_time, calls, total_exec_time
+<span style="color:#ff7b72">FROM</span> pg_stat_statements
+<span style="color:#ff7b72">ORDER BY</span> mean_exec_time <span style="color:#ff7b72">DESC</span>
+<span style="color:#ff7b72">LIMIT</span> <span style="color:#79c0ff">20</span>;
+
+<span style="color:#6e7681">-- Add indexes on frequently filtered/sorted columns</span>
+<span style="color:#ff7b72">CREATE INDEX CONCURRENTLY</span> idx_orders_created
+  <span style="color:#ff7b72">ON</span> orders(created_at <span style="color:#ff7b72">DESC</span>);
+  <span style="color:#6e7681">-- CONCURRENTLY = doesn't lock the table while building</span>
+
+<span style="color:#ff7b72">CREATE INDEX CONCURRENTLY</span> idx_orders_status_partial
+  <span style="color:#ff7b72">ON</span> orders(status) <span style="color:#ff7b72">WHERE</span> status != <span style="color:#a5d6ff">'completed'</span>;
+  <span style="color:#6e7681">-- Partial index — only indexes non-completed rows (smaller, faster)</span></pre>
+
+  <h3>Stage 4: Sharding (10,000+ tenants only)</h3>
+  <div class="diagram">Shard by tenant region or tier:
+  Shard 1 (US East):  tenants A–M (or all US tenants)
+  Shard 2 (EU West):  European tenants (GDPR data residency)
+  Shard 3 (AP):       Asia-Pacific tenants
+
+Tenant registry in Redis maps tenant → shard:
+  { "tenant_acme": "shard-us-east-1", "tenant_globex": "shard-eu-west-1" }
+
+Per-request routing:
+  1. Read tenant ID from JWT
+  2. Look up shard (Redis, ~1ms)
+  3. Connect to that shard's PgBouncer
+  4. Set search_path, execute query
+
+Alternative: Citus extension — distributes tables transparently</div>
+</section>
+
+<section id="scale-cache">
+  <h2><span class="icon icon-scale">⚡</span>Cache Scaling</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Data</th><th>Cache Key</th><th>TTL</th></tr></thead>
+      <tbody>
+        <tr><td>Tenant schema</td><td><code>tenant:schema:{tenantId}</code></td><td>5 min</td></tr>
+        <tr><td>Custom domain lookup</td><td><code>domain:{hostname}</code></td><td>60 sec</td></tr>
+        <tr><td>Feature flags</td><td><code>features:{tenantId}:{plan}</code></td><td>5 min</td></tr>
+        <tr><td>User session</td><td><code>session:{sessionId}</code></td><td>30 min</td></tr>
+        <tr><td>Portal config</td><td><code>portal:config:{tenantId}</code></td><td>10 min</td></tr>
+        <tr><td>Tenant plan</td><td><code>tenant:plan:{tenantId}</code></td><td>1 min</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Single Redis node handles up to ~50GB data and ~100K ops/sec — sufficient for most SaaS at $10M ARR. Beyond that: Redis Cluster (3–6 nodes) + Redis Sentinel for automatic failover.</p>
+</section>
+
+<section id="scale-jobs">
+  <h2><span class="icon icon-scale">⚙</span>Background Job Scaling</h2>
+  <div class="diagram">QUEUE PRIORITY LEVELS (BullMQ):
+  critical (1):  Payment processing, tenant provisioning
+  high (2):      Emails, webhook delivery
+  normal (3):    Reports, data sync
+  low (4):       Analytics, log processing, cleanup
+
+RETRY STRATEGY — exponential backoff:
+  Attempt 1: immediate
+  Attempt 2: 30 seconds
+  Attempt 3: 5 minutes
+  Attempt 4: 30 minutes
+  Attempt 5: 2 hours
+  After 5 failures → Dead Letter Queue → alert on-call
+
+SCALING WORKERS (separate from API):
+  Light load:  1 worker, 5 concurrent jobs
+  Medium:      3 workers, 10 concurrent jobs each
+  Heavy:       10 workers, auto-scale on queue depth</div>
+</section>
+
+<section id="scale-region">
+  <h2><span class="icon icon-scale">🌏</span>Multi-Region Deployment</h2>
+  <div class="diagram">WHEN TO GO MULTI-REGION:
+  · Paying customers in 3+ continents
+  · Enterprise customers with data residency requirements
+  · Uptime SLA of 99.9%+ (requires geographic redundancy)
+
+ARCHITECTURE:
+  Cloudflare GeoDNS → routes users to nearest region
+
+  ┌─────────────────────┐    ┌─────────────────────┐
+  │   US East (primary)  │    │   EU West            │
+  │   API servers        │    │   API servers         │
+  │   PostgreSQL (write) │    │   PostgreSQL (EU data)│
+  │   Redis              │    │   Redis               │
+  └──────────┬──────────┘    └─────────────────────┘
+             │ async replication
+  ┌──────────▼──────────┐
+  │   US West (failover) │
+  │   Read replica       │
+  └─────────────────────┘
+
+Tenant placement at signup:
+  Detect country from IP → assign to nearest shard
+  EU signup → EU cluster (GDPR compliance)
+  Data never crosses chosen region boundary</div>
+</section>
+
+<section id="scale-obs">
+  <h2><span class="icon icon-scale">📡</span>Observability</h2>
+  <h3>Three Pillars</h3>
+  <div class="card-grid">
+    <div class="card">
+      <h4>📊 Metrics (Datadog / Prometheus)</h4>
+      <ul><li>Request rate (req/sec)</li><li>Error rate (% 4xx/5xx) — alert > 1%</li><li>Latency p95/p99 — alert > 200ms</li><li>DB connection pool usage — alert > 80%</li><li>Queue depth — alert > 1000</li></ul>
+    </div>
+    <div class="card">
+      <h4>📋 Logs (structured JSON)</h4>
+      <ul><li>Include: timestamp, level, tenantId, userId, requestId, duration_ms</li><li>Store: Datadog / Elasticsearch / CloudWatch</li><li>Retention: 30 days hot, 1 year cold (S3 Glacier)</li></ul>
+    </div>
+    <div class="card">
+      <h4>🔍 Traces (Datadog APM / Jaeger)</h4>
+      <ul><li>Distributed trace across all microservices</li><li>One request may touch: API → Auth → DB → Redis → S3</li><li>Find exactly where latency comes from</li></ul>
+    </div>
+  </div>
+  <h3>Alert Thresholds</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Condition</th><th>Severity</th><th>Action</th></tr></thead>
+      <tbody>
+        <tr><td>Error rate > 1% for 2 min</td><td><span class="tag tag-red">CRITICAL</span></td><td>Page on-call immediately</td></tr>
+        <tr><td>p95 latency > 2s for 5 min</td><td><span class="tag tag-red">CRITICAL</span></td><td>Page on-call</td></tr>
+        <tr><td>Tenant provisioning job fails</td><td><span class="tag tag-red">CRITICAL</span></td><td>Page on-call</td></tr>
+        <tr><td>Payment webhook fails 3×</td><td><span class="tag tag-orange">HIGH</span></td><td>Notify on-call</td></tr>
+        <tr><td>SSL cert expiring &lt; 30 days</td><td><span class="tag tag-orange">HIGH</span></td><td>Notify team</td></tr>
+        <tr><td>DB disk > 80%</td><td><span class="tag tag-orange">HIGH</span></td><td>Notify team</td></tr>
+        <tr><td>Queue depth > 1000</td><td><span class="tag tag-yellow">MEDIUM</span></td><td>Review during business hours</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="scale-deploy">
+  <h2><span class="icon icon-scale">🚀</span>Zero-Downtime Deployment (Blue-Green)</h2>
+  <div class="diagram">BLUE (v1) currently serving 100% traffic
+GREEN (v2) being deployed
+
+Deploy steps:
+  1. Build Docker image v2 → push to ECR
+  2. Start GREEN containers with v2
+  3. Run health checks on GREEN
+  4. Run smoke tests on GREEN
+  5. Gradual traffic shift:
+     Blue 90% / Green 10%  → watch errors for 5 min
+     Blue 50% / Green 50%  → watch errors for 5 min
+     Blue 0%  / Green 100% → release complete
+  6. Keep BLUE running 30 min (instant rollback window)
+  7. Decommission BLUE
+
+Rollback: shift 100% back to BLUE → takes 30 seconds
+
+DATABASE MIGRATION RULES (must be backward-compatible):
+  Add column:    add with DEFAULT — old app still works
+  Rename column: add new → copy data → remove old in NEXT release
+  Remove column: mark deprecated in code → drop in NEXT release
+  Never:         change column type while old app is live</div>
+</section>
+
+<section id="scale-dr">
+  <h2><span class="icon icon-scale">🆘</span>Disaster Recovery</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Scenario</th><th>RTO</th><th>RPO</th><th>Strategy</th></tr></thead>
+      <tbody>
+        <tr><td>Single container crash</td><td>&lt;30s</td><td>0</td><td>ECS auto-restarts container</td></tr>
+        <tr><td>DB primary failure</td><td>&lt;5 min</td><td>&lt;1 min</td><td>RDS automatic failover to standby</td></tr>
+        <tr><td>AZ goes down</td><td>&lt;2 min</td><td>0</td><td>Multi-AZ deployment, ALB auto-reroutes</td></tr>
+        <tr><td>Full region down</td><td>&lt;30 min</td><td>&lt;5 min</td><td>Manual failover to secondary region</td></tr>
+        <tr><td>Data corruption</td><td>&lt;4 hr</td><td>&lt;1 hr</td><td>Point-in-time RDS restore</td></tr>
+        <tr><td>Accidental data deletion</td><td>&lt;2 hr</td><td>&lt;1 hr</td><td>pg_dump restore for specific schema only</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p style="font-size:12px;color:var(--muted)">RTO = Recovery Time Objective (how long to restore service) · RPO = Recovery Point Objective (max data loss)</p>
+  <div class="callout callout-info">
+    <strong>Backup schedule:</strong> Transaction logs every 5 minutes · Daily snapshot (30d retention) · Weekly snapshot (1y retention) · Automated restore test every week — alert if test fails.
+  </div>
+</section>
+
+</main>
+
+<script>
+  const sections = document.querySelectorAll('section[id]');
+  const navLinks = document.querySelectorAll('nav a');
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        navLinks.forEach(l => l.classList.remove('active'));
+        const a = document.querySelector(`nav a[href="#${e.target.id}"]`);
+        if (a) a.classList.add('active');
+      }
+    });
+  }, { rootMargin: '-20% 0px -70% 0px' });
+  sections.forEach(s => obs.observe(s));
+  navLinks.forEach(link => {
+    link.addEventListener('click', e => {
+      e.preventDefault();
+      document.getElementById(link.getAttribute('href').slice(1))?.scrollIntoView({ behavior: 'smooth' });
+    });
+  });
+</script>
+</body>
+</html>
